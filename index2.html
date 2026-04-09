@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyber Security Dashboard</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial;
+background:#020617;
+color:white;
+}
+
+/* LOGIN */
+.center{
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.login-box{
+background:#0f172a;
+padding:30px;
+border-radius:15px;
+box-shadow:0 0 25px #22d3ee;
+width:320px;
+text-align:center;
+}
+
+input, textarea{
+width:90%;
+padding:10px;
+margin:10px;
+border:none;
+border-radius:5px;
+background:#111;
+color:white;
+}
+
+button{
+padding:10px 15px;
+border:none;
+border-radius:5px;
+background:#22d3ee;
+cursor:pointer;
+}
+
+/* DASHBOARD */
+#dashboard{
+display:flex;
+height:100vh;
+}
+
+/* SIDEBAR */
+.sidebar{
+width:220px;
+background:#000;
+padding:20px;
+box-shadow:0 0 20px #22d3ee;
+}
+
+.sidebar h2{
+color:#22d3ee;
+}
+
+.sidebar button{
+display:block;
+width:100%;
+margin:10px 0;
+background:none;
+color:white;
+text-align:right;
+border:none;
+cursor:pointer;
+}
+
+.sidebar button:hover{
+color:#22d3ee;
+}
+
+/* CONTENT */
+.content{
+flex:1;
+padding:20px;
+overflow:auto;
+}
+
+.section{ display:none; }
+.active{ display:block; }
+
+/* TABS */
+.tabs button{
+margin:5px;
+background:#111;
+color:white;
+}
+
+.tab-content{
+display:none;
+margin-top:20px;
+}
+
+.tab-active{ display:block; }
+
+/* METER */
+.meter{
+height:10px;
+background:#333;
+border-radius:5px;
+overflow:hidden;
+margin-top:10px;
+}
+
+.meter-bar{
+height:100%;
+width:0%;
+background:red;
+transition:0.3s;
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage" class="center">
+<div class="login-box">
+<h2>🔐 Login</h2>
+
+<input id="user" placeholder="Username">
+<input id="pass" type="password" placeholder="Password">
+
+<button onclick="login()">دخول</button>
+<p id="msg"></p>
+</div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" style="display:none;">
+
+<div class="sidebar">
+<h2>Cyber Panel</h2>
+
+<button onclick="show('home')">🏠 الرئيسية</button>
+<button onclick="show('stats')">📊 الإحصائيات</button>
+<button onclick="show('attacks')">💥 الهجمات</button>
+<button onclick="show('tools')">🧪 الأدوات</button>
+<button onclick="logout()">🚪 خروج</button>
+</div>
+
+<div class="content">
+
+<!-- HOME -->
+<div id="home" class="section active">
+<h2>مرحباً 👋 <span id="username"></span></h2>
+
+<p><b>تعريف الأمن السيبراني:</b></p>
+<p>
+هو ممارسة حماية الأنظمة، الشبكات، البرامج، والبيانات من الهجمات الرقمية، السرقة، أو التلف. يهدف إلى ضمان سرية وسلامة وتوافر المعلومات من خلال تدابير تقنية وإدارية.
+</p>
+</div>
+
+<!-- STATS -->
+<div id="stats" class="section">
+<h2>📊 إحصائيات</h2>
+<p>نظام تعليمي لمحاكاة الأمن السيبراني</p>
+</div>
+
+<!-- ATTACKS -->
+<div id="attacks" class="section">
+<h2>💥 الهجمات</h2>
+<p>Phishing - Malware - DDoS - MITM - Brute Force</p>
+</div>
+
+<!-- TOOLS -->
+<div id="tools" class="section">
+<h2>🧪 أدوات الأمن السيبراني</h2>
+
+<div class="tabs">
+<button onclick="openTab('passTab')">🔐 كلمة المرور</button>
+<button onclick="openTab('urlTab')">🌐 فحص URL</button>
+<button onclick="openTab('textTab')">🧾 تحليل نص</button>
+</div>
+
+<!-- PASSWORD -->
+<div id="passTab" class="tab-content tab-active">
+<h3>فحص كلمة المرور</h3>
+<input id="testPass" placeholder="كلمة المرور">
+<button onclick="checkPass()">تحليل</button>
+
+<div class="meter">
+<div id="bar" class="meter-bar"></div>
+</div>
+
+<p id="result"></p>
+</div>
+
+<!-- URL -->
+<div id="urlTab" class="tab-content">
+<h3>فحص الرابط</h3>
+<input id="urlInput" placeholder="https://example.com">
+<button onclick="checkURL()">تحليل</button>
+<p id="urlResult"></p>
+</div>
+
+<!-- TEXT -->
+<div id="textTab" class="tab-content">
+<h3>تحليل النص</h3>
+<textarea id="textInput" rows="4"></textarea>
+<button onclick="analyzeText()">تحليل</button>
+<p id="textResult"></p>
+</div>
+
+</div>
+</div>
+</div>
+
+<script>
+
+/* LOGIN */
+function login(){
+let u=document.getElementById("user").value;
+let p=document.getElementById("pass").value;
+
+if(u && p){
+localStorage.setItem("user",u);
+startDashboard(u);
+}else{
+document.getElementById("msg").innerText="⚠️ أدخل البيانات";
+}
+}
+
+function startDashboard(user){
+document.getElementById("loginPage").style.display="none";
+document.getElementById("dashboard").style.display="flex";
+document.getElementById("username").innerText=user;
+}
+
+let savedUser = localStorage.getItem("user");
+if(savedUser){ startDashboard(savedUser); }
+
+/* NAV */
+function show(id){
+document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+}
+
+/* LOGOUT */
+function logout(){
+localStorage.removeItem("user");
+location.reload();
+}
+
+/* TABS */
+function openTab(tabId){
+document.querySelectorAll(".tab-content").forEach(t=>t.classList.remove("tab-active"));
+document.getElementById(tabId).classList.add("tab-active");
+}
+
+/* PASSWORD */
+function checkPass(){
+let pass=document.getElementById("testPass").value;
+let bar=document.getElementById("bar");
+let result=document.getElementById("result");
+
+let strength=0;
+
+if(pass.length>6) strength+=20;
+if(pass.length>10) strength+=20;
+if(/[A-Z]/.test(pass)) strength+=20;
+if(/[0-9]/.test(pass)) strength+=20;
+if(/[^A-Za-z0-9]/.test(pass)) strength+=20;
+
+bar.style.width=strength+"%";
+
+if(strength<40){
+bar.style.background="red";
+result.innerText="❌ ضعيفة";
+}else if(strength<70){
+bar.style.background="orange";
+result.innerText="⚠️ متوسطة";
+}else{
+bar.style.background="green";
+result.innerText="✅ قوية";
+}
+}
+
+/* URL */
+function checkURL(){
+let url=document.getElementById("urlInput").value;
+let result=document.getElementById("urlResult");
+
+let score=0;
+let messages=[];
+
+if(url.startsWith("https://")){
+score+=40;
+messages.push("✅ HTTPS");
+}else if(url.startsWith("http://")){
+messages.push("⚠️ HTTP غير مشفر");
+}
+
+try{
+let domain=new URL(url).hostname;
+messages.push("🌐 "+domain);
+score+=20;
+}catch(e){
+messages.push("❌ رابط غير صالح");
+}
+
+let suspicious=["login","verify","secure","bank","update"];
+suspicious.forEach(w=>{
+if(url.toLowerCase().includes(w)){
+score-=10;
+messages.push("⚠️ كلمة مشبوهة: "+w);
+}
+});
+
+if(url.length>75){
+score-=10;
+messages.push("⚠️ طويل جداً");
+}
+
+messages.push(score>=60?"🟢 آمن":score>=30?"🟡 متوسط":"🔴 خطر");
+
+result.innerHTML=messages.join("<br>");
+}
+
+/* TEXT */
+function analyzeText(){
+let text=document.getElementById("textInput").value;
+
+let words=text.trim().split(/\s+/).length;
+let letters=(text.match(/[a-zA-Z]/g)||[]).length;
+let numbers=(text.match(/[0-9]/g)||[]).length;
+
+let suspicious=["password","login","verify","urgent","bank"];
+let found=[];
+
+suspicious.forEach(w=>{
+if(text.toLowerCase().includes(w)){
+found.push(w);
+}
+});
+
+let risk=0;
+if(found.length>0) risk+=30;
+if(numbers>5) risk+=20;
+
+let level="🟢 آمن";
+if(risk>=50) level="🔴 خطر";
+else if(risk>=20) level="🟡 مشبوه";
+
+document.getElementById("textResult").innerHTML =
+"📊 كلمات: "+words+
+" | حروف: "+letters+
+" | أرقام: "+numbers+
+"<br>⚠️ كلمات مشبوهة: "+(found.join(", ")||"لا يوجد")+
+"<br>📌 التقييم: "+level;
+}
+
+</script>
+
+</body>
+</html>
